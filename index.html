@@ -5183,7 +5183,7 @@ function payDetailHTML(m){
           ? payNumberHTML(sel.name,'',advance,sel.qr,false)
           : '<p class="advance-required-note">WhatsApp: <a href="https://wa.me/'+waNumber()
             +'" target="_blank" rel="noopener"><b>'+esc(state.settings.whatsapp||'')+'</b></a></p>';
-      return '<div class="advance-box"><div class="advance-split">'
+      return '<p class="advance-required-note"><b>ডেলিভারি চার্জ আগে পাঠাতে হবে।</b> Delivery charge must be paid in advance.</p><div class="advance-box"><div class="advance-split">'
         +'<div><span>Pay now (delivery charge)</span><strong>'+tk(advance)+'</strong></div>'
         +'<div><span>On delivery</span><strong>'+tk(total-advance)+'</strong></div></div></div>'
         +pills+detail+trxFieldsHTML(sel?sel.name:'payment',false);
