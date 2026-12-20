@@ -5183,14 +5183,14 @@ function payDetailHTML(m){
           ? payNumberHTML(sel.name,'',advance,sel.qr,false)
           : '<p class="advance-required-note">WhatsApp: <a href="https://wa.me/'+waNumber()
             +'" target="_blank" rel="noopener"><b>'+esc(state.settings.whatsapp||'')+'</b></a></p>';
-      return '<p class="advance-required-note"><b>ডেলিভারি চার্জ আগে পাঠাতে হবে।</b> Delivery charge must be paid in advance.</p><div class="advance-box"><div class="advance-split">'
+      return '<p class="advance-required-note advance-note-text"><b>Delivery charge must be paid in advance.</b></p><div class="advance-box"><div class="advance-split">'
         +'<div><span>Pay now (delivery charge)</span><strong>'+tk(advance)+'</strong></div>'
         +'<div><span>On delivery</span><strong>'+tk(total-advance)+'</strong></div></div></div>'
         +pills+detail+trxFieldsHTML(sel?sel.name:'payment',false);
     }
     /* District not chosen yet: still suggest the methods. */
     if(advanceRule()!=='none'&&!freeDeliveryUnlocked()&&districtMode()&&!selectedDistrict())
-      return pills+'<p class="advance-required-note">Select your district above.</p>';
+      return '<p class="advance-required-note advance-note-text"><b>Delivery charge must be paid in advance.</b></p>'+pills+'<p class="advance-required-note">Select your district above.</p>';
     return '';
   }
   if(m.id==='card'){
@@ -5463,6 +5463,11 @@ function placeOrder(e){
   lastOrder=order;
   saveOrderToFirestore(order); /* also write to Firestore orders, when possible */
   goTo('#/order-placed');
+  /* Release the double-submit guard shortly after: long enough to
+     swallow a double tap on Place order (which created an empty
+     delivery-charge-only order), short enough that a later real
+     order in the same session still goes through. */
+  setTimeout(function(){ orderSubmitting=false; },3000);
 }
 function orderSummaryText(o){
   var payName=o.payment.methodName||payMethodById(o.payment.method).name;
@@ -9476,13 +9481,12 @@ refreshFromFirebase();   /* live store data from Firestore when configured */
 
 <script>
 (function(){
- var BN={'Home':'হোম','Shop':'শপ','About':'সম্পর্কে','Contact':'যোগাযোগ','FAQ':'জিজ্ঞাসা','Search':'খুঁজুন','Bag':'ব্যাগ','Clear':'মুছুন','Add to Bag':'ব্যাগে যোগ করুন','Buy now':'এখনই কিনুন','Checkout':'চেকআউট','Place order':'অর্ডার করুন','Cash on Delivery':'ক্যাশ অন ডেলিভারি','Total':'মোট','Subtotal':'সাবটোটাল','Delivery':'ডেলিভারি','Delivery charge':'ডেলিভারি চার্জ','Full name':'পুরো নাম','Mobile number':'মোবাইল নম্বর','Full address':'পুরো ঠিকানা','District':'জেলা','Payment method':'পেমেন্টের মাধ্যম','Order summary':'অর্ডারের হিসাব','Your bag is empty':'তোমার ব্যাগ খালি','Shop all pieces':'সব পণ্য দেখুন','Orders':'অর্ডার','Wishlist':'পছন্দের তালিকা','Live chat':'লাইভ চ্যাট','Sign in with Google':'Google দিয়ে লগইন','New in':'নতুন','Sold out':'স্টক শেষ','Size':'সাইজ','Quantity':'পরিমাণ','Apply':'প্রয়োগ','Coupon':'কুপন','Total payable':'সর্বমোট','Pay now (delivery charge)':'এখন দিন (ডেলিভারি চার্জ)','On delivery':'ডেলিভারিতে','Customer details':'ক্রেতার তথ্য','Delivery address':'ডেলিভারির ঠিকানা','Order note (optional)':'অর্ডারের নোট (ঐচ্ছিক)','Email (optional)':'ইমেইল (ঐচ্ছিক)'};
+ var BN={'Home':'হোম','Shop':'শপ','About':'সম্পর্কে','Contact':'যোগাযোগ','FAQ':'জিজ্ঞাসা','Search':'খুঁজুন','Bag':'ব্যাগ','Clear':'মুছুন','Add to Bag':'ব্যাগে যোগ করুন','Buy now':'এখনই কিনুন','Checkout':'চেকআউট','Place order':'অর্ডার করুন','Cash on Delivery':'ক্যাশ অন ডেলিভারি','Total':'মোট','Subtotal':'সাবটোটাল','Delivery':'ডেলিভারি','Delivery charge':'ডেলিভারি চার্জ','Full name':'পুরো নাম','Mobile number':'মোবাইল নম্বর','Full address':'পুরো ঠিকানা','District':'জেলা','Payment method':'পেমেন্টের মাধ্যম','Order summary':'অর্ডারের হিসাব','Your bag is empty':'তোমার ব্যাগ খালি','Shop all pieces':'সব পণ্য দেখুন','Orders':'অর্ডার','Wishlist':'পছন্দের তালিকা','Live chat':'লাইভ চ্যাট','Sign in with Google':'Google দিয়ে লগইন','New in':'নতুন','Sold out':'স্টক শেষ','Size':'সাইজ','Quantity':'পরিমাণ','Apply':'প্রয়োগ','Coupon':'কুপন','Total payable':'সর্বমোট','Pay now (delivery charge)':'এখন দিন (ডেলিভারি চার্জ)','On delivery':'ডেলিভারিতে','Customer details':'ক্রেতার তথ্য','Delivery address':'ডেলিভারির ঠিকানা','Order note (optional)':'অর্ডারের নোট (ঐচ্ছিক)','Email (optional)':'ইমেইল (ঐচ্ছিক)','Advance payable now':'এখন অগ্রিম দিতে হবে','Free delivery':'ফ্রি ডেলিভারি','Pay on delivery':'ডেলিভারিতে দিতে হবে','Select your district above.':'উপরে আপনার জেলা বেছে নিন।'};
  var lang=localStorage.getItem('sarnLang')||'en';
  function tr(node){
-  if(lang!=='bn')return;
   var w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);var n;
-  while(n=w.nextNode()){var t=n.nodeValue.trim();if(BN[t])n.nodeValue=n.nodeValue.replace(t,BN[t]);}
-  node.querySelectorAll&&node.querySelectorAll('input[placeholder]').forEach(function(i){if(BN[i.placeholder])i.placeholder=BN[i.placeholder];});
+  while(n=w.nextNode()){var t=n.nodeValue.trim();if(lang==='bn'&&BN[t])n.nodeValue=n.nodeValue.replace(t,BN[t]);}
+  node.querySelectorAll&&node.querySelectorAll('.advance-note-text').forEach(function(el){el.innerHTML='<b>'+(lang==='bn'?'ডেলিভারি চার্জ আগে পাঠাতে হবে।':'Delivery charge must be paid in advance.')+'</b>';});node.querySelectorAll&&node.querySelectorAll('input[placeholder]').forEach(function(i){if(lang==='bn'&&BN[i.placeholder])i.placeholder=BN[i.placeholder];});
  }
  function apply(){document.documentElement.lang=lang==='bn'?'bn':'en';var b=document.getElementById('langBtn');if(b)b.textContent=lang==='bn'?'EN':'বাংলা';tr(document.body);}
  document.addEventListener('click',function(e){if(e.target.id==='langBtn'){lang=lang==='bn'?'en':'bn';localStorage.setItem('sarnLang',lang);location.reload();}});
