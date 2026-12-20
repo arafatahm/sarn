@@ -5343,8 +5343,10 @@ function renderCheckout(){
   };
 }
 function fieldError(id,bad){ var f=$(id); if(f) f.classList.toggle('err',!!bad); return !bad; }
+var orderSubmitting=false;
 function placeOrder(e){
   e.preventDefault();
+  if(orderSubmitting||!state.cart.length) return;
   /* A size may have sold out while it sat in the bag — never take an
      order for more than that size has left. */
   var wanted={};
@@ -5408,6 +5410,8 @@ function placeOrder(e){
     if(firstErr){ firstErr.scrollIntoView({behavior:'smooth',block:'center'}); firstErr.focus({preventScroll:true}); }
     return;
   }
+  orderSubmitting=true;
+  var _btn=$('placeOrderBtn'); if(_btn) _btn.disabled=true;
   var items=state.cart.map(function(x){ var p=productById(x.id);
     var gift=isGiftCardProduct(p);
     return {id:x.id,name:p.name,brand:p.brand,category:p.category,
