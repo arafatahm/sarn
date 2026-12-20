@@ -2109,7 +2109,7 @@ h1,h2,h3,.brand,.hero h1,.section h2,.product-title,.footer-logo,.brand-note h2{
   <nav class="navlinks" aria-label="Main">
     <a href="#/" data-nav="0" data-route="home">Home</a><a href="#/shop" data-nav="1" data-route="shop">Shop</a><a href="#/about" data-nav="2" data-route="about">About</a><a href="#/contact" data-nav="3" data-route="contact">Contact</a><a href="#/faq" data-nav="4" data-route="faq">FAQ</a>
   </nav>
-  <div class="navright">
+  <div class="navright"><button class="icon-btn" id="langBtn" type="button" aria-label="Language">বাংলা</button>
     <button class="icon-btn" id="navSearch" aria-label="Search products" aria-expanded="false" aria-controls="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="lbl">Search</span></button>
     <a class="icon-btn" id="wishBtn" href="#/wishlist" data-route="wishlist" aria-label="Open wishlist page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg><span class="count" id="wishCount">0</span></a>
     <a class="icon-btn" id="bagBtn" href="#/bag" data-route="bag" aria-label="Open shopping bag page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8A1.8 1.8 0 0 1 6.2 20.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span class="lbl">Bag</span><span class="count" id="bagCount">0</span></a>
@@ -9472,6 +9472,23 @@ initOfferPush();         /* offer push notifications (menu / footer) */
 refreshFromFirebase();   /* live store data from Firestore when configured */
 /* Sections stay visible without scroll-reveal hiding, so content
    is never blank in captures, print, or slow devices. */
+</script>
+
+<script>
+(function(){
+ var BN={'Home':'হোম','Shop':'শপ','About':'সম্পর্কে','Contact':'যোগাযোগ','FAQ':'জিজ্ঞাসা','Search':'খুঁজুন','Bag':'ব্যাগ','Clear':'মুছুন','Add to Bag':'ব্যাগে যোগ করুন','Buy now':'এখনই কিনুন','Checkout':'চেকআউট','Place order':'অর্ডার করুন','Cash on Delivery':'ক্যাশ অন ডেলিভারি','Total':'মোট','Subtotal':'সাবটোটাল','Delivery':'ডেলিভারি','Delivery charge':'ডেলিভারি চার্জ','Full name':'পুরো নাম','Mobile number':'মোবাইল নম্বর','Full address':'পুরো ঠিকানা','District':'জেলা','Payment method':'পেমেন্টের মাধ্যম','Order summary':'অর্ডারের হিসাব','Your bag is empty':'তোমার ব্যাগ খালি','Shop all pieces':'সব পণ্য দেখুন','Orders':'অর্ডার','Wishlist':'পছন্দের তালিকা','Live chat':'লাইভ চ্যাট','Sign in with Google':'Google দিয়ে লগইন','New in':'নতুন','Sold out':'স্টক শেষ','Size':'সাইজ','Quantity':'পরিমাণ','Apply':'প্রয়োগ','Coupon':'কুপন','Total payable':'সর্বমোট','Pay now (delivery charge)':'এখন দিন (ডেলিভারি চার্জ)','On delivery':'ডেলিভারিতে','Customer details':'ক্রেতার তথ্য','Delivery address':'ডেলিভারির ঠিকানা','Order note (optional)':'অর্ডারের নোট (ঐচ্ছিক)','Email (optional)':'ইমেইল (ঐচ্ছিক)'};
+ var lang=localStorage.getItem('sarnLang')||'en';
+ function tr(node){
+  if(lang!=='bn')return;
+  var w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);var n;
+  while(n=w.nextNode()){var t=n.nodeValue.trim();if(BN[t])n.nodeValue=n.nodeValue.replace(t,BN[t]);}
+  node.querySelectorAll&&node.querySelectorAll('input[placeholder]').forEach(function(i){if(BN[i.placeholder])i.placeholder=BN[i.placeholder];});
+ }
+ function apply(){document.documentElement.lang=lang==='bn'?'bn':'en';var b=document.getElementById('langBtn');if(b)b.textContent=lang==='bn'?'EN':'বাংলা';tr(document.body);}
+ document.addEventListener('click',function(e){if(e.target.id==='langBtn'){lang=lang==='bn'?'en':'bn';localStorage.setItem('sarnLang',lang);location.reload();}});
+ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)tr(n);});});}).observe(document.body,{childList:true,subtree:true});
+ apply();
+})();
 </script>
 </body>
 </html>
